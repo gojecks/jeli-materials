@@ -154,14 +154,25 @@ export class FoAuthService {
         })
             .then(ret => {
                 this.foTokenService.setAccessToken(ret.result.tokens);
-                this.foTokenService.destroyAllAssumedToken();
-                if (this._assumedRole) {
-                    const params = this._assumedRole.split(/[_:]/);
-                    this.assumeRole(params[1], params[2]);
-                }
-
                 this._handleAutoTokenRefresh();
+                return this._refreshAssumedToken();
             });
+    }
+
+    // the old assumed token stays usable until its replacement arrives
+    _refreshAssumedToken() {
+        const name = this._assumedRole;
+        if (!name) {
+            this.foTokenService.destroyAllAssumedToken();
+            return Promise.resolve();
+        }
+
+        const [organisation, appName] = name.split(':');
+        return this.assumeRole(organisation, appName, true)
+            .then(token => {
+                this.foTokenService.destroyAllAssumedToken();
+                this.foTokenService.setAssumedToken(name, token, true);
+            }, err => console.log(`[AuthService] unable to refresh assumed role ${name}`, err));
     }
 
     /***

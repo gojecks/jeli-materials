@@ -13,6 +13,23 @@ export var MODAL_INSTANCE = new ProviderToken('modalInstance', false);
 export var MODAL_DATA = new ProviderToken('modalInstance', false);
 
 const openedModalInstances = new Map();
+// stacked modals share one lock, the last to close restores the page's overflow
+const scrollLocks = new WeakMap();
+
+function lockScroll(element) {
+    const lock = scrollLocks.get(element) || { count: 0, overflow: element.style.overflow };
+    lock.count++;
+    scrollLocks.set(element, lock);
+    element.style.overflow = 'hidden';
+}
+
+function unlockScroll(element) {
+    const lock = scrollLocks.get(element);
+    if (!lock || --lock.count > 0) return;
+    element.style.overflow = lock.overflow;
+    scrollLocks.delete(element);
+}
+
 /**
  * 
  * @param {*} context 
@@ -232,13 +249,12 @@ class ModalInstance {
             this.closeTimeout = setTimeout(() => this.close(false), this.options.closeTimeOut)
         }
 
-        this.isOpened = false;
+        this.isOpened = true;
 
         // hide body scroll bar
-        if (!this.options.bodyScrollable) {
-            const parent = this.nativeElement.parentElement;
-            parent.setAttribute('data-fo-overflow', parent.style.overflow);
-            parent.style.overflow = 'hidden';
+        if (!this.options.bodyScrollable && !this.scrollParent) {
+            this.scrollParent = this.nativeElement.parentElement;
+            lockScroll(this.scrollParent);
         }
 
         // attach interval
@@ -277,10 +293,9 @@ class ModalInstance {
             parentElement && parentElement.removeChild(this.nativeElement);
             if (!fromRefresh) {
                 // restore the old overflow mode
-                if (!this.options.bodyScrollable) {
-                    const oldValue = parentElement.dataset.foOverflow
-                    parentElement.style.overflow = oldValue;
-                    parentElement.removeAttribute('data-fo-overflow');
+                if (this.scrollParent) {
+                    unlockScroll(this.scrollParent);
+                    this.scrollParent = null;
                 }
                 this.nativeElement = null;
                 this.options = null;
