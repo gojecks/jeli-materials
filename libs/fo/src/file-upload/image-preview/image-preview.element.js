@@ -27,6 +27,7 @@ export class ImagePreviewElement {
 
         this.imageTheatreService = imageTheatreService;
         this.loadedImages = [];
+        this.brokenImages = {};
         this.selectedDragIdx = null;
         this.onImagePreviewAction = new EventEmitter();
     }
@@ -87,7 +88,13 @@ export class ImagePreviewElement {
         actions[nodeName]();
     }
 
-    addLoaded(idx, success){
+    // by file, not row: indexes shift when images are removed or reordered
+    isBroken(img){
+        return !!this.brokenImages[img.name || img];
+    }
+
+    addLoaded(idx, success, img){
+        this.brokenImages[img.name || img] = !success;
         this.loadedImages[idx] = ({
             success
         });

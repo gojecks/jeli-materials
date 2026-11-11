@@ -11,6 +11,7 @@ import { FoTokenService } from './fo-auth-token.service.js';
 import { SessionManagementElement } from './session-management/session-management.element.js';
 import { FoModalModule } from '../modal/modal.module.js';
 import { AuthSessionManager } from './auth.session.manager.js';
+import { FoSavedAccounts } from './saved-accounts.service.js';
 import { AuthRouterInterceptorService } from './auth-router-interceptor.service';
 import { AuthRegisterElement } from './auth-register/auth-register.element.js';
 import { FoPasswordTextSwitcherDirective } from './password-text-switcher.directive.js';
@@ -49,6 +50,7 @@ jModule({
         FoAuthService,
         FoTokenService,
         AuthSessionManager,
+        FoSavedAccounts,
         FoAuthPkceService,
         TotpSetupService,
         {

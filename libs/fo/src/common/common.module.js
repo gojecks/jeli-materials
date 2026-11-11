@@ -32,6 +32,7 @@ import { FoSliderElement } from './components/slider/slider.element';
 import { ToastElement } from './components/toast/toast.element';
 import { FoChartElement } from './components/fo-chart/fo-chart.element';
 import { ToastService } from './components/toast/toast.service';
+import { FoVideoPlayerElement } from './components/video-player/video-player.element';
 import { FoPaneContentElement } from './components/pane-manager/pane-content/pane-content.element';
 
 
@@ -62,6 +63,7 @@ jModule({
         RadioButtonElement,
         RadioItemElement,
         DropDownElement,
+        FoVideoPlayerElement,
         FoTreeElement,
         ProgressBarElement,
         FoMiniLoadingElement,

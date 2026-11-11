@@ -33,6 +33,7 @@ export class SessionManagementService {
     }
 
     get timeOutWarning() {
+        if (!this.userSession) return false;
         return Math.round((this.userSession.expires_at - Date.now()) / 1000) <= (this.session.timeOutWarn || 100);
     }
 

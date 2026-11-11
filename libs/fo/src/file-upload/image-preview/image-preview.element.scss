@@ -22,4 +22,24 @@
     img:hover {
         opacity: 0.8;
     }
+
+    .fo-imgp-broken {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .25rem;
+        height: 100%;
+        padding: .5rem;
+        overflow: hidden;
+        border-radius: .25rem;
+        background-color: var(--bs-tertiary-bg, #f1f5f9);
+        color: var(--bs-secondary-color, #64748b);
+        font-size: .75rem;
+        text-align: center;
+
+        i {
+            font-size: 1.25rem;
+        }
+    }
 }

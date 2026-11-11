@@ -157,3 +157,22 @@
         overflow-y: auto;
     }
 }
+
+.modal-dialog-scrollable {
+    height: calc(100% - 1rem);
+
+    .modal-content {
+        max-height: 100%;
+        overflow: hidden;
+    }
+
+    .modal-body {
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 576px) {
+    .modal-dialog-scrollable {
+        height: calc(100% - 3.5rem);
+    }
+}

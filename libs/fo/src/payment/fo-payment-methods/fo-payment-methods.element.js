@@ -50,6 +50,7 @@ export class FoPaymentMethodsElement {
         this.merchant = 'omise';
         this.selectedMethodType = null;
         this.customerDetails = {};
+        this.cardEditor = {};
         this.initializeCounter = 0;
         this._existingPaymentConfig = {
             enabled: false,
@@ -152,11 +153,12 @@ export class FoPaymentMethodsElement {
         this.foPaymentMethodsService
             .createToken(this.merchant, this.token, this.paymentFormData.value)
             .then(res => {
-                this.validationInProgress = false;
                 this.tokenResponse = res;
                 if (this.existingPaymentConfig.enabled){
+                    // the loader stays until the card is saved
                     this.addCardToCustomer();
                 } else {
+                    this.validationInProgress = false;
                     this.onPaymentValidation.emit({
                         type: this.merchant,
                         token: this.tokenResponse
@@ -190,18 +192,21 @@ export class FoPaymentMethodsElement {
             cid: this.customerDetails.id,
             payload
         }, 'POST').then(res => {
-            // pusht the card details to list
+            this.validationInProgress = false;
+            const result = res.result || {};
+            const added = (result.cards && result.cards.length) ? result.cards : [this.tokenResponse.card];
             if (this.customerDetails.id){
-                this.customerDetails.cards.push.apply(this.customerDetails.card, res.result.cards);
+                this.customerDetails.cards.push.apply(this.customerDetails.cards, added);
             } else {
-                this.customerDetails = Object.assign({cards: [this.tokenResponse.card]}, res.result);
-                // emit the newly created card as default
-                this.emitSelectedCard(this.tokenResponse);
+                this.customerDetails = Object.assign({}, result, { cards: added });
             }
 
+            // the card was just added to pay with, so select it
+            this.emitSelectedCard(added[0]);
             this.openedModalInstance.close();
             this.changeDetector.detectChanges();
         }, (err) => {
+            this.validationInProgress = false;
             this.onAddError = err.message;
             this.changeDetector.detectChanges();
         });
@@ -222,7 +227,9 @@ export class FoPaymentMethodsElement {
 
     paymentMethodAction(id, card) {
         this.selectedCard = card;
-        if (id == 'deleteCard') {
+        if (id == 'setDefaultCard') {
+            this.setDefaultCard(card);
+        } else if (id == 'deleteCard') {
             this.modalService.confirm(this.deletePaymentMethod,
                 [{
                     label: 'Proceed',
@@ -240,6 +247,7 @@ export class FoPaymentMethodsElement {
                     }
                 }]);
         } else {
+            if (id == 'editCardDetails') this.cardEditor = this.toCardEditor(card);
             this.openedModalInstance = this.modalService.createModal({
                 template: this[id],
                 title: this.existingPaymentConfig.modalTitles[id],
@@ -252,6 +260,55 @@ export class FoPaymentMethodsElement {
                 this.foPaymentMethodsService.unMountStripeView();
             })
         }
+    }
+
+    setDefaultCard(card) {
+        if (this.settingDefault) return;
+        this.settingDefault = true;
+        this.foPaymentMethodsService.setDefaultCard(this.merchant, {
+            cid: this.customerDetails.id,
+            cardId: card.id
+        }).then(() => {
+            // omise flags the card, stripe tracks it on the customer; keep both in step
+            this.customerDetails.cards.forEach(item => item.default = (item === card));
+            this.customerDetails.default_source = card.id;
+            this.emitSelectedCard(card);
+        }, err => this.modalService.alert(err.message || 'Unable to change the default card.'))
+            .then(() => {
+                this.settingDefault = false;
+                this.changeDetector.detectChanges();
+            });
+    }
+
+    // stripe and omise name the same card fields differently
+    toCardEditor(card) {
+        const stripe = this.isStripePayment;
+        const month = stripe ? card.exp_month : card.expiration_month;
+        const year = stripe ? card.exp_year : card.expiration_year;
+        return {
+            name: card.name || '',
+            exp: (year && month) ? `${year}-${String(month).padStart(2, '0')}` : '',
+            city: (stripe ? card.address_city : card.city) || '',
+            postal_code: (stripe ? card.address_zip : card.postal_code) || ''
+        };
+    }
+
+    updateCardDetails() {
+        const card = this.selectedCard;
+        const [year, month] = this.cardEditor.exp.split('-').map(Number);
+        const payload = this.isStripePayment
+            ? { name: this.cardEditor.name, exp_month: month, exp_year: year, address_city: this.cardEditor.city, address_zip: this.cardEditor.postal_code }
+            : { name: this.cardEditor.name, expiration_month: month, expiration_year: year, city: this.cardEditor.city, postal_code: this.cardEditor.postal_code };
+
+        this.foPaymentMethodsService.paymentMethods(this.merchant, {
+            cid: this.customerDetails.id,
+            cardId: card.id,
+            payload
+        }, 'PUT').then(() => {
+            Object.assign(card, payload);
+            this.openedModalInstance.close();
+            this.changeDetector.detectChanges();
+        }, err => this.modalService.alert(err.message || 'Unable to update card.'));
     }
 
     emitSelectedCard(card){

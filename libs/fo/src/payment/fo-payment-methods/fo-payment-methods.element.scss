@@ -157,6 +157,44 @@ input.cc-cvc-input {
 
     &__actions {
         flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    &__buttons {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+    }
+}
+
+@media (max-width: 400px) {
+    .fo-payment-card {
+        flex-wrap: wrap;
+
+        &__actions {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+    }
+}
+
+.fo-payment-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+
+    .spinner-border {
+        flex-shrink: 0;
+        margin: 0;
     }
 }
 

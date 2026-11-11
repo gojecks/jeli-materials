@@ -11,8 +11,8 @@
         <span>${:(result.name || result) | capitalize}</span>
       </j-template>
     </div>
-    <div class="clearfix tags my-3" @click-delegate:span="onSelectOption(tag, true)" *if="defaultList.length">
-      <div class="float-start mt-2 me-2 border p-1 px-2 rounded text-bg-light" *for="tag of defaultList; idx=index">
+    <div class="clearfix tags my-3" @click-delegate:.fo-tag-option="onSelectOption(tag, true)" *if="defaultList.length">
+      <div class="fo-tag-option float-start mt-2 me-2 border p-1 px-2 rounded text-bg-light" *for="tag of defaultList; idx=index">
         <j-place selector="#tagLabel" fallback="tagLabel" context="$this"></j-place> <span class="ms-2 d-inline bi bi-plus-lg"></span>
       </div>
     </div>

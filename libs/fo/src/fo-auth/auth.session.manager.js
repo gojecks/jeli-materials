@@ -44,9 +44,11 @@ export class AuthSessionManager {
         });
 
         this._storageType = (STORAGE_TYPES[storageProvider.storageType || 0])
+        // windows sharing one storage (e.g. a same-origin preview frame) keep separate sessions with their own key
+        this._storageKey = storageProvider.storageKey || 'auth-reload';
         this._observers = {};
         this._stack = {
-            'auth-reload': () => {
+            [this._storageKey]: () => {
                 // remove keys from state before saving
                 this.ignoreKeysOnReload.forEach(key => delete this._sessionData[key]);
                 return this._sessionData;
@@ -293,11 +295,31 @@ export class AuthSessionManager {
         return JSON.parse(JSON.stringify(value));
     }
 
+    // durable entries: written at once next to the session, and left alone by destroy() and the reload restore
+    getDurable(name) {
+        try {
+            return JSON.parse(window[this._storageType].getItem(this._durableKey(name)) || 'null');
+        } catch (e) {
+            return null;
+        }
+    }
+
+    setDurable(name, value) {
+        try {
+            if (value === undefined || value === null) window[this._storageType].removeItem(this._durableKey(name));
+            else window[this._storageType].setItem(this._durableKey(name), JSON.stringify(value));
+        } catch (e) { }
+    }
+
+    _durableKey(name) {
+        return `${this._storageKey}:${name}`;
+    }
+
     _retrieveSessionFromStorage(){
-        var sessionData = JSON.parse(window[this._storageType].getItem('auth-reload') || '{}');
+        var sessionData = JSON.parse(window[this._storageType].getItem(this._storageKey) || '{}');
         Object.assign(this._sessionData, sessionData);
         sessionData = null;
         //remove the cache data
-        window[this._storageType].removeItem('auth-reload');
+        window[this._storageType].removeItem(this._storageKey);
     }
 }

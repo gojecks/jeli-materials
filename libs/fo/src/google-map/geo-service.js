@@ -52,7 +52,7 @@ export class GoogleMapService {
                 paginationBtn: "_paginationMoreResult"
             },
             autoComplete: {
-                componentRestrictions: { country: "th" },
+                componentRestrictions: null,
                 fields: ["place_id", "formatted_address", "geometry", "icon", "name", "website"],
                 strictBounds: false,
                 types: ["establishment"]
@@ -159,15 +159,9 @@ export class GoogleMapService {
                 });
             }
 
-            if (cachedLocations) {
-                var cur = new Date().getMinutes();
-                var prev = new Date(cachedLocations.timestamp).getMinutes();
-                if (prev > cur) {
-                    cur = 60 - cur;
-                }
-                if (cur > prev && (cur - prev) <= 15) {
-                    return resolve(cachedLocations);
-                }
+            // reuse a fix from the last 15 minutes, still geocoded when the caller asked for it
+            if (cachedLocations && (Date.now() - cachedLocations.timestamp) <= 15 * 60 * 1000) {
+                return success(cachedLocations);
             }
             var options = { enableHighAccuracy: true, timeout: 10000 };
             navigator.geolocation.getCurrentPosition(success, reject, options);

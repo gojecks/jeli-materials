@@ -1,0 +1,72 @@
+:host {
+    display: block;
+}
+
+.fo-payment-history__header {
+    margin-bottom: .75rem;
+}
+
+.fo-payment-history__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.fo-payment-history__info,
+.fo-payment-history__side {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    min-width: 0;
+}
+
+.fo-payment-history__side {
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.fo-payment-history__desc {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.fo-payment-history__meta {
+    font-size: .8rem;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.fo-payment-history__amount {
+    font-weight: 600;
+}
+
+.fo-payment-history__status {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--bs-secondary-color, #6c757d);
+
+    &--paid {
+        color: var(--bs-success, #198754);
+    }
+
+    &--failed {
+        color: var(--bs-danger, #dc3545);
+    }
+}
+
+.fo-payment-history__receipt {
+    font-size: .8rem;
+}
+
+.fo-payment-history__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: 1rem 0;
+    color: var(--bs-secondary-color, #6c757d);
+}

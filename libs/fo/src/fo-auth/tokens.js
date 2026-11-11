@@ -30,5 +30,7 @@ export const FO_AUTH_CONFIG = {
     loginPage: '',
     roles: ['ROLE_USER', 'ROLE_ADMIN'],
     openIdURL: 'https://openid.frontendonly.com',
-    oauthConfigs: []
+    oauthConfigs: [],
+    // FoSavedAccounts: how many accounts a device remembers
+    savedAccounts: { max: 3 }
 };

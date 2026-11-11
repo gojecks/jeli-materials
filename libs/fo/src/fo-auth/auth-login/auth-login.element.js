@@ -12,7 +12,7 @@ Element({
     events: [
         'onLoginEvent:emitter'
     ],
-    props: ['lgView:Boolean', 'spinner:String', 'withClient:Any', 'mode:String', 'checkEmail:Boolean', 'usePolicy:Boolean']
+    props: ['lgView:Boolean', 'spinner:String', 'withClient:Any', 'mode:String', 'checkEmail:Boolean', 'usePolicy:Boolean', 'email:String']
 })
 export class AuthLoginElement {
     lgView = false;
@@ -23,6 +23,8 @@ export class AuthLoginElement {
     // email-first only: verify the account exists before asking for password; null = the app's sign-in policy
     checkEmail = null;
     usePolicy = true;
+    // prefills the email, e.g. for a remembered account
+    email = '';
     policy = null;
     constructor(databaseService, foTokenService, loginService, hostElement, changeDetector) {
         this.databaseService = databaseService;
@@ -68,6 +70,7 @@ export class AuthLoginElement {
         });
     }
     didInit() {
+        if (this.email) this.loginForm.patchValue({ email: this.email });
         if (!this.usePolicy) return;
         this.applyPolicy(LoginService.peekPolicy(this.withClient));
         this.loginService.getPolicy(this.withClient).then(policy => {

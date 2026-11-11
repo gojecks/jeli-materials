@@ -76,7 +76,7 @@ export class FoPaymentMethodsService {
             data: {
                 name: cardDetails.name
             }
-        }).then(res => res.token, err => err);
+        }).then(res => (res.error ? Promise.reject(res.error) : res.token));
     }
 
     paymentByOmise(token, cardDetails) {
@@ -147,17 +147,35 @@ export class FoPaymentMethodsService {
         return this.databaseService.core.api({ path: `/v2/payment/${merchant}/customer/card`, method, data, cache });
     }
 
+    customerCharges(merchant, data) {
+        if (!this.databaseService) return Promise.reject('No databaseService defined');
+        return this.databaseService.core.api({ path: `/v2/payment/${merchant}/customer/charges`, method: 'GET', data });
+    }
+
+    setDefaultCard(merchant, data) {
+        if (!this.databaseService) return Promise.reject('No databaseService defined');
+        return this.databaseService.core.api({ path: `/v2/payment/${merchant}/customer/card/default`, method: 'PUT', data });
+    }
+
+    // the server resolves the signed-in user's own customer, so `query` is no longer sent (/search is admin-only)
     searchCustomers(merchant, query) {
         if (!this.databaseService) return Promise.reject('No databaseService defined');
         return this.databaseService.core.api({
-            path: `/v2/payment/${merchant}/search`, data: {
-                query,
-                scope: 'customers',
-                merchant,
-                withPaymentMethods: true,
-                single: true
-            }
-        });
+            path: `/v2/payment/${merchant}/customers`,
+            method: 'GET',
+            data: { withPaymentDetails: true, limit: 1 }
+        }).then(res => Object.assign({}, res, { result: this.toCustomerDetails((res && res.result || [])[0]) }));
+    }
+
+    // stripe returns cards as a list, omise as a {data} list object with the default on the customer
+    toCustomerDetails(customer) {
+        if (!customer) return {};
+        var cards = Array.isArray(customer.cards) ? customer.cards : ((customer.cards && customer.cards.data) || []);
+        if (customer.default_card) {
+            cards.forEach(card => card.default = (card.id === customer.default_card));
+        }
+
+        return Object.assign({}, customer, { cards });
     }
 
     getToken(merchant) {

@@ -396,3 +396,23 @@
         }
     }
 }
+
+.form-control.is-valid,
+.form-select.is-valid {
+    border-color: var(--fsb-success, #198754);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--fsb-danger, #dc3545);
+}
+
+.form-control.is-valid:focus,
+.form-select.is-valid:focus {
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--fsb-success, #198754) 25%, transparent);
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--fsb-danger, #dc3545) 25%, transparent);
+}

@@ -109,3 +109,31 @@ $badge-colors: (
     0% { transform: scale(0); }
     50% { opacity: 1; transform: none; }
 }
+
+.popover {
+    position: absolute;
+    z-index: 1070;
+    display: block;
+    max-width: 276px;
+    font-size: .875rem;
+    color: var(--fsb-text, #212529);
+    background-color: var(--fsb-surface, #ffffff);
+    background-clip: padding-box;
+    border: 1px solid var(--fsb-border, rgba(0, 0, 0, .2));
+    border-radius: var(--fsb-radius-lg, .5rem);
+    box-shadow: var(--fsb-shadow-md, 0 .5rem 1rem rgba(0, 0, 0, .15));
+}
+
+.popover-header {
+    margin-bottom: 0;
+    padding: .5rem 1rem;
+    font-size: 1rem;
+    background-color: var(--fsb-surface-alt, #f8f9fa);
+    border-bottom: 1px solid var(--fsb-border, rgba(0, 0, 0, .2));
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+
+.popover-body {
+    padding: 1rem;
+}

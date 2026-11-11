@@ -35,7 +35,7 @@
       Total files ${totalFiles} exceed maximum allowed files ${_settings.maximumFilesToUpload} please delete some images
       before proceeding
     </div>
-    <button type="button" class="btn btn-primary float-end" @click="uploadImage()"
+    <button type="button" class="btn btn-primary float-end d-inline-flex align-items-center gap-1 text-nowrap" @click="uploadImage()"
       {disabled}="totalFiles > _settings.maximumFilesToUpload || !_uploadFiles.length">
       <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" *if="uploadInProgress"></span>
       <i class="bi-upload"></i> ${:buttonText || 'Upload'} </button>

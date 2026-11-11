@@ -1,17 +1,20 @@
 import { conditionParser$ } from '../utils';
 import { FoTokenService } from './fo-auth-token.service';
 import { AUTH_DATABASE_SERIVCE, FO_AUTH_CONFIG } from './tokens';
+import { FoSavedAccounts } from './saved-accounts.service';
 
 Service({
     DI: [
         FoTokenService,
         AUTH_DATABASE_SERIVCE,
+        FoSavedAccounts
     ]
 })
 export class FoAuthService {
-    constructor(foTokenService, databaseService) {
+    constructor(foTokenService, databaseService, savedAccounts) {
         this.foTokenService = foTokenService;
         this.databaseService = databaseService;
+        this.savedAccounts = savedAccounts;
         this._refreshTimeout = null;
         this._assumedRole = null;
         // register token listener

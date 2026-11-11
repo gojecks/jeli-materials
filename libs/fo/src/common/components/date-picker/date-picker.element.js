@@ -23,7 +23,8 @@ Element({
     ],
     DI: ['ParentRef?=formControl', DatetimeService],
     events: [
-        'onDateChange:emitter'
+        'onDateChange:emitter',
+        'onDateInput:emitter'
     ]
 })
 export class DatePickerElement {
@@ -38,6 +39,7 @@ export class DatePickerElement {
         this.size='md';
         this.type='default';
         this.onDateChange = new EventEmitter();
+        this.onDateInput = new EventEmitter();
         this.todaysDate = this.getDateFromTimeStamp();
         this._control = new FormControlService({
             day: {
@@ -152,6 +154,7 @@ export class DatePickerElement {
         // patch the value
         this._control.patchValue(value);
         this._control.valueChanges.subscribe((value) => {
+            this.onDateInput.emit(value);
             if (this._control.valid) {
                 value = (this.toTS ? this.getTimeStampFromObject(value) : value);
                 if (this.fieldControl)
