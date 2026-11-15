@@ -58,6 +58,8 @@ export class AuthSessionManager {
         // get the storageData
         if (storageProvider.storage) {
             this._retrieveSessionFromStorage();
+            // apps closed without beforeunload (mobile WebViews) would lose the session on the next launch
+            if (storageProvider.autoSave) this.saveSessionStack();
         }
 
         /**

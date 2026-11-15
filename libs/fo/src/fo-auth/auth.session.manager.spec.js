@@ -43,6 +43,15 @@ describe('AuthSessionManager storage key', () => {
         expect(JSON.parse(store['auth-reload']).token).toBe('next');
     });
 
+    it('keeps the restored session stored with autoSave, so a second launch without beforeunload still has it', () => {
+        const { AuthSessionManager, store } = load({ 'auth-reload': JSON.stringify({ token: 'kept' }) });
+        new AuthSessionManager(provider({ autoSave: true }));
+        expect(JSON.parse(store['auth-reload']).token).toBe('kept');
+
+        const relaunched = new (load(store).AuthSessionManager)(provider({ autoSave: true }));
+        expect(relaunched.getData('token')).toBe('kept');
+    });
+
     it('uses a configured storageKey and leaves auth-reload alone', () => {
         const builderSession = JSON.stringify({ token: 'builder' });
         const { AuthSessionManager, store } = load({ 'auth-reload': builderSession });

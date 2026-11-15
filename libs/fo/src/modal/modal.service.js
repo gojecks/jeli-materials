@@ -13,6 +13,8 @@ export var MODAL_INSTANCE = new ProviderToken('modalInstance', false);
 export var MODAL_DATA = new ProviderToken('modalInstance', false);
 
 const openedModalInstances = new Map();
+// order modals were opened in (they enter openedModalInstances when created), so the topmost one can be found
+let openSequence = 0;
 // stacked modals share one lock, the last to close restores the page's overflow
 const scrollLocks = new WeakMap();
 
@@ -250,6 +252,7 @@ class ModalInstance {
         }
 
         this.isOpened = true;
+        this.openedOrder = ++openSequence;
 
         // hide body scroll bar
         if (!this.options.bodyScrollable && !this.scrollParent) {
@@ -271,6 +274,10 @@ class ModalInstance {
 
     close(fromOverlay, data) {
         if (fromOverlay && !this.options.backDropClose) return;
+        // still in the map while it fades out; a second close (or closeTopmost) must not pick it again
+        if (this.closing) return;
+        this.closing = true;
+        this.isOpened = false;
         clearTimeout(this.closeTimeout);
         if (this.options.backDrop) {
             this.overlay.classList.toggle('show');
@@ -343,6 +350,20 @@ export class ModalService {
         if (modalInstance) {
             modalInstance.close();
         }
+    }
+
+    /**
+     * Dismisses the most recently opened modal the way a backdrop tap would (e.g. for the Android back button):
+     * one with backDropClose off stays open. Returns true when a modal was open, so the caller stops there.
+     */
+    static closeTopmost() {
+        let topmost = null;
+        openedModalInstances.forEach(modal => {
+            if (modal.isOpened && (!topmost || modal.openedOrder > topmost.openedOrder)) topmost = modal;
+        });
+        if (!topmost) return false;
+        topmost.close(true);
+        return true;
     }
 
     constructor() { }
