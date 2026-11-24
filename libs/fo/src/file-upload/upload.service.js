@@ -101,6 +101,10 @@ export class UploadService {
     getFile(data) {
         return this.databaseService.core.api({ path: '/uploads', data, method: "GET" });
     }
+    // raw bytes as a Blob (result), cached by the browser between visits
+    streamFile(filePath) {
+        return this.databaseService.core.api({ path: '/uploads', data: { type: 'stream', filePath }, method: "GET", responseType: 'blob' });
+    }
     getPath() {
         return Array.from(arguments).filter(it => ![null, undefined].includes(it)).join('/');
     }
