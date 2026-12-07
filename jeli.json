@@ -40,6 +40,10 @@
                 "files": {
                     "@jeli/materials": "index.js"
                 },
+                "copy": [
+                    { "src": "README.md", "dest": "README.md" },
+                    { "src": "LICENSE", "dest": "LICENSE" }
+                ],
                 "doc": {
                     "source": "libs/fo/src",
                     "destination": "docs/fo",
@@ -55,13 +59,6 @@
             "resolve": {},
             "type": "library",
             "styling": "scss"
-        }
-    },
-    "resolve": {
-        "alias": {
-            "@jeli/*": "../jeli-js/dist/",
-            "@jeli/common/datetime": "../jeli-js/dist/common/datetime",
-            "@jeli/helpers": "../js-helpers"
         }
     },
     "default": "fo-materials"

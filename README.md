@@ -5,6 +5,10 @@ modals and a Bootstrap-free design system. Built with [jeli-cli](https://github.
 
 ## Use it
 
+```sh
+npm install @jeli/materials @jeli/core @jeli/common @jeli/form @jeli/router @jeli/helpers
+```
+
 ```js
 import { FoCommonModule, FoAuthModule, FoModalModule, FilterModule } from '@jeli/materials';
 
@@ -47,6 +51,10 @@ npm run serve     # jeli serve
 npm test          # jeli test
 npm run docs      # jeli docs
 ```
+
+Dependencies, including `@jeli/*` and the jeli CLI, come from npm. Releases publish from CI: set the version in
+`libs/fo/package.json`, commit, and push a `v<version>` tag (`.github/workflows/publish.yml` builds, tests and publishes
+`dist/fo` with provenance).
 
 `jeli.json` sets `buildOptions.sass: true`, so styles compile with Dart Sass. Quote colour keywords used as Sass
 map keys (`'white'`, `'black'`, `'teal'`, ...), otherwise Sass treats them as colours and silently miscompiles

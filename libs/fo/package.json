@@ -4,5 +4,21 @@
     "bundles",
     "metadata.json"
   ],
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "description": "Components, directives and services for jeli apps",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gojecks/jeli-materials.git"
+  },
+  "keywords": [
+    "jeli",
+    "components",
+    "materials"
+  ],
+  "author": "jeli",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/gojecks/jeli-materials/issues"
+  },
+  "homepage": "https://github.com/gojecks/jeli-materials#readme"
 }
