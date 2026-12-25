@@ -175,8 +175,9 @@ export class UploadService {
     }
     
     fromFilePicker(config) {
-        return window.showOpenFilePicker()
-            .then(files => this.processFiles(Array.from(files), config));
+        return window.showOpenFilePicker({ multiple: !!config.multiple })
+            .then(handles => Promise.all(Array.from(handles).map(handle => handle.getFile())))
+            .then(files => this.processFiles(files, config));
     }
     /**
      *

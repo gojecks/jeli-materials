@@ -13,7 +13,8 @@ export class FileInstantUploadDirective {
             multiple: true,
             imageListPreview: true,
             skipFileProcessing: false,
-            autoOpenAndClose: false
+            autoOpenAndClose: false,
+            autoUpload: true
         };
     }
 
@@ -45,12 +46,17 @@ export class FileInstantUploadDirective {
             this.fileElement.click();
         } else if (this.supportsFilePicker) {
             this.uploadService.fromFilePicker(this._settings)
-                .then(processed => this.uploadImage(processed));
+                .then(processed => this.uploadImage(processed), () => null);
         }
     }
     uploadImage(processed) {
         if (processed.invalid.length && !processed.readyForUpload.length) {
             return this.onFileUpload.emit({ invalid: processed.invalid });
+        }
+
+        // autoUpload: false hands the picked files back without sending them anywhere
+        if (!this._settings.autoUpload) {
+            return this.onFileUpload.emit({ files: processed.readyForUpload, invalid: processed.invalid });
         }
 
         this.uploadService.multipartUpload(processed.readyForUpload, this._settings)
