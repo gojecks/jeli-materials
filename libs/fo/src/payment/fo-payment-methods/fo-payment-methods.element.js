@@ -177,7 +177,7 @@ export class FoPaymentMethodsElement {
         }
             
         var payload = {
-            source: this.tokenResponse.id,
+            [this.isStripePayment ? 'payment_method' : 'source']: this.tokenResponse.id,
             metadata: {
                 created: +new Date
             }

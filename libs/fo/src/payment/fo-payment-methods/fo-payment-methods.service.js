@@ -72,11 +72,26 @@ export class FoPaymentMethodsService {
     }
 
     paymentByStripe(cardDetails) {
-        return this.stripeCache.stripe.createToken(this.stripeCache.card, {
-            data: {
-                name: cardDetails.name
-            }
-        }).then(res => (res.error ? Promise.reject(res.error) : res.token));
+        return this.stripeCache.stripe.createPaymentMethod({
+            type: 'card',
+            card: this.stripeCache.card,
+            billing_details: { name: cardDetails.name }
+        }).then(res => (res.error ? Promise.reject(res.error) : res.paymentMethod));
+    }
+
+    // a stripe charge sent with handleActions may come back needing 3-D Secure; finish it here, then confirm on the server
+    completePayment(merchant, response) {
+        var result = (response && response.result) || {};
+        if (merchant !== 'stripe' || !result.requiresAction) return Promise.resolve(response);
+        if (!this.stripeCache) return Promise.reject({ message: 'Card authentication is not available right now.' });
+        return this.stripeCache.stripe.handleNextAction({ clientSecret: result.clientSecret }).then(out => {
+            var confirm = this.databaseService.core.api({
+                path: '/v2/payment/stripe/charge/confirm',
+                method: 'POST',
+                data: { paymentIntentId: result.paymentIntentId }
+            });
+            return out.error ? confirm.then(() => Promise.reject(out.error), () => Promise.reject(out.error)) : confirm;
+        });
     }
 
     paymentByOmise(token, cardDetails) {
